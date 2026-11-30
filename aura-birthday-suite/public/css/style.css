@@ -788,3 +788,62 @@ body {
   pointer-events: none; transition: opacity 0.25s, transform 0.25s; z-index: 100;
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* =========================================================
+   HERO SECTION CALLIGRAPHY STYLING
+   ========================================================= */
+.hero-calligraphy {
+  padding: clamp(28px, 5vw, 48px) clamp(18px, 4vw, 36px);
+}
+
+.hero-calligraphy .milestone-pill {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(0.95rem, 2.4vw, 1.15rem);
+  letter-spacing: 0.05em;
+  text-transform: none;
+  padding: 7px 20px;
+}
+
+.hero-calligraphy .chrome-title {
+  font-family: 'Great Vibes', cursive;
+  font-weight: 400;
+  font-size: clamp(2.8rem, 8.5vw, 4.75rem);
+  line-height: 1.28;
+  letter-spacing: 0.01em;
+  /* Extra padding prevents background-clip:text from cutting off script swirls */
+  padding: 6px 14px 10px;
+  margin-bottom: 10px;
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #e4f4ed 38%,
+    #9eb8ad 68%,
+    #d1fae5 100%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 6px 20px rgba(16, 185, 129, 0.25));
+}
+
+.hero-calligraphy .subtitle {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(1.15rem, 3vw, 1.42rem);
+  line-height: 1.55;
+  color: #d4e6de;
+  max-width: 540px;
+  margin-bottom: 24px;
+}
+
+.hero-calligraphy .btn-primary {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.18rem;
+  letter-spacing: 0.06em;
+  text-transform: none;
+  padding: 10px 34px;
+}
