@@ -1,11 +1,13 @@
 /* =========================================================
    AURA // TASTE INDEX + HAPPY 52ND BIRTHDAY DAD
    Complete Frontend: 7-Category Swiss Tournament (incl. Perfume),
-   Full Undo/Back Navigation, 3D Envelope, Fireworks & Studio
+   Reload-Safe Progress Persistence, Back/Undo, 3D Envelope,
+   Full-Page Fireworks, Photo Reordering & Creator Studio
    ========================================================= */
 const ADMIN_PIN = 'faith2026';
 const DEFAULT_UNLOCK_ISO = '2026-11-30T09:00:00+03:00';
 const BIRTH_DATE = new Date('1974-11-30T00:00:00+03:00');
+const PROGRESS_KEY = 'aura_birthday_progress_v1';
 
 const PHASE1_ROUNDS = 12; // 4 waves of 3 matchups across 7 categories
 const DRILL_ROUNDS = 9;   // 3 fine-calibration questions for each of Top 3
@@ -194,6 +196,7 @@ const CATEGORIES = [
 
 /* ==================== GLOBAL STATE ==================== */
 let state = {
+  currentScreen: 'screenWelcome',
   name: '',
   step: 0,
   wins: {},
@@ -214,6 +217,7 @@ let state = {
 const el = (id) => document.getElementById(id);
 
 function showScreen(id) {
+  state.currentScreen = id;
   document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
   el(id).classList.add('active');
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -224,6 +228,89 @@ function showToast(msg) {
   t.textContent = msg;
   t.classList.add('show');
   setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+/* ==================== RELOAD-SAFE PROGRESS STORAGE ==================== */
+function saveProgress() {
+  try {
+    const snapshot = {
+      currentScreen: state.currentScreen,
+      name: state.name,
+      step: state.step,
+      wins: state.wins,
+      played: state.played,
+      opponents: state.opponents,
+      queue: state.queue,
+      top3Ids: state.top3.map((c) => c.id),
+      blueprints: state.blueprints,
+      history: state.history
+    };
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify(snapshot));
+  } catch (err) {
+    console.warn('Could not save progress locally:', err);
+  }
+}
+
+function clearProgress() {
+  try {
+    localStorage.removeItem(PROGRESS_KEY);
+  } catch (err) {
+    console.warn('Could not clear local progress:', err);
+  }
+}
+
+async function restoreProgress() {
+  try {
+    const raw = localStorage.getItem(PROGRESS_KEY);
+    if (!raw) return false;
+    const saved = JSON.parse(raw);
+    if (!saved || !saved.currentScreen || saved.currentScreen === 'screenWelcome') {
+      return false;
+    }
+
+    state.name = saved.name || '';
+    state.step = saved.step || 0;
+    state.wins = saved.wins || {};
+    state.played = saved.played || {};
+    state.opponents = saved.opponents || {};
+    state.queue = saved.queue || [];
+    state.top3 = (saved.top3Ids || [])
+      .map((id) => CATEGORIES.find((c) => c.id === id))
+      .filter(Boolean);
+    state.blueprints = saved.blueprints || {};
+    state.history = saved.history || [];
+
+    if (el('participantName') && state.name) {
+      el('participantName').value = state.name;
+    }
+
+    if (saved.currentScreen === 'screenMatchup') {
+      showScreen('screenMatchup');
+      renderStep();
+      return true;
+    }
+
+    if (saved.currentScreen === 'screenEnvelope') {
+      el('brandText').innerHTML = 'AURA <span>//</span> INDEX';
+      el('headerStatus').textContent = 'EDITION READY';
+      updateCountdown();
+      showScreen('screenEnvelope');
+      return true;
+    }
+
+    if (saved.currentScreen === 'screenBirthday') {
+      await loadPhotos();
+      el('brandText').innerHTML = 'EDITION <span>//</span> 1974';
+      el('headerStatus').textContent = '52ND BIRTHDAY';
+      showScreen('screenBirthday');
+      return true;
+    }
+
+    return false;
+  } catch (err) {
+    console.warn('Failed to restore saved progress:', err);
+    return false;
+  }
 }
 
 /* ==================== STAGE 1: 7-CATEGORY SWISS TOURNAMENT & UNDO ==================== */
@@ -262,6 +349,7 @@ function stepBack() {
   if (!state.history || state.history.length === 0) {
     el('headerStatus').textContent = 'CALIBRATION READY';
     showScreen('screenWelcome');
+    saveProgress();
     return;
   }
   const prev = state.history.pop();
@@ -273,6 +361,7 @@ function stepBack() {
   state.top3 = prev.top3Ids.map((id) => CATEGORIES.find((c) => c.id === id));
   state.blueprints = prev.blueprints;
   renderStep();
+  saveProgress();
 }
 
 function pairKey(a, b) {
@@ -413,6 +502,7 @@ function pickPhase1(idA, idB, winnerId) {
     state.top3.forEach((c) => { state.blueprints[c.id] = []; });
   }
   renderStep();
+  saveProgress();
 }
 
 async function pickPhase2(catId, qLabel, chosenValue) {
@@ -423,6 +513,7 @@ async function pickPhase2(catId, qLabel, chosenValue) {
     await submitCalibrationAndGoToEnvelope();
   } else {
     renderStep();
+    saveProgress();
   }
 }
 
@@ -456,6 +547,7 @@ async function submitCalibrationAndGoToEnvelope() {
   el('headerStatus').textContent = 'EDITION READY';
   await fetchConfig();
   showScreen('screenEnvelope');
+  saveProgress();
   showToast('Calibration complete — a sealed edition awaits');
 }
 
@@ -521,6 +613,7 @@ async function openBirthdayExperience() {
     el('brandText').innerHTML = 'EDITION <span>//</span> 1974';
     el('headerStatus').textContent = '52ND BIRTHDAY';
     showScreen('screenBirthday');
+    saveProgress();
     wrap.classList.remove('opening');
   }, 850);
 }
@@ -829,6 +922,7 @@ async function renderCreatorStudio() {
       <button class="tab-btn ${state.adminTab === 'photos' ? 'active' : ''}" onclick="switchAdminTab('photos')">Photo Gallery</button>
       <button class="tab-btn" onclick="jumpToEnvelope()">View Envelope</button>
       <button class="tab-btn" onclick="previewBirthday()">Preview Birthday</button>
+      <button class="tab-btn" onclick="resetDeviceProgress()">Reset Start</button>
     </div>
     <div id="adminTabContent"><p class="meta-note">Loading from MongoDB...</p></div>
   `;
@@ -847,7 +941,10 @@ window.switchAdminTab = function (tab) {
 window.jumpToEnvelope = async function () {
   el('adminModal').classList.remove('open');
   await fetchConfig();
+  el('brandText').innerHTML = 'AURA <span>//</span> INDEX';
+  el('headerStatus').textContent = 'EDITION READY';
   showScreen('screenEnvelope');
+  saveProgress();
 };
 
 window.previewBirthday = async function () {
@@ -856,6 +953,17 @@ window.previewBirthday = async function () {
   el('brandText').innerHTML = 'EDITION <span>//</span> 1974';
   el('headerStatus').textContent = 'CREATOR PREVIEW';
   showScreen('screenBirthday');
+  saveProgress();
+};
+
+window.resetDeviceProgress = function () {
+  el('adminModal').classList.remove('open');
+  resetQuiz();
+  clearProgress();
+  el('brandText').innerHTML = 'AURA <span>//</span> INDEX';
+  el('headerStatus').textContent = 'CALIBRATION READY';
+  showScreen('screenWelcome');
+  showToast('Device progress reset to start');
 };
 
 async function renderInsightsTab() {
@@ -1107,11 +1215,13 @@ el('btnStart').addEventListener('click', () => {
   state.name = el('participantName').value.trim();
   showScreen('screenMatchup');
   renderStep();
+  saveProgress();
 });
 
 el('btnStepBack').addEventListener('click', stepBack);
 
 el('btnBackToWelcome').addEventListener('click', () => {
+  clearProgress();
   el('brandText').innerHTML = 'AURA <span>//</span> INDEX';
   el('headerStatus').textContent = 'CALIBRATION READY';
   showScreen('screenWelcome');
@@ -1122,6 +1232,7 @@ el('btnBackToEnvelope').addEventListener('click', async () => {
   el('brandText').innerHTML = 'AURA <span>//</span> INDEX';
   el('headerStatus').textContent = 'EDITION READY';
   showScreen('screenEnvelope');
+  saveProgress();
 });
 
 el('btnCloseAdmin').addEventListener('click', () => el('adminModal').classList.remove('open'));
@@ -1129,7 +1240,16 @@ el('adminModal').addEventListener('click', (e) => {
   if (e.target === el('adminModal')) el('adminModal').classList.remove('open');
 });
 
-fetchConfig();
-setInterval(updateCountdown, 1000);
-setInterval(updateChronometer, 1000);
-updateChronometer();
+async function initApp() {
+  updateChronometer();
+  setInterval(updateCountdown, 1000);
+  setInterval(updateChronometer, 1000);
+
+  await fetchConfig();
+  const restored = await restoreProgress();
+  if (!restored) {
+    showScreen('screenWelcome');
+  }
+}
+
+initApp();
