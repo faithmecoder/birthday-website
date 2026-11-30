@@ -1,15 +1,20 @@
 /* =========================================================
    AURA // TASTE INDEX + HAPPY 52ND BIRTHDAY DAD
-   Complete Frontend: Swiss Tournament, 3D Envelope,
-   Full-Page Fireworks, Photo Reordering & Creator Studio
+   Complete Frontend: 7-Category Swiss Tournament (incl. Perfume),
+   3D Envelope, Full-Page Fireworks, Photo Reordering & Studio
    ========================================================= */
 const ADMIN_PIN = 'faith2026';
 const DEFAULT_UNLOCK_ISO = '2026-11-30T09:00:00+03:00';
 const BIRTH_DATE = new Date('1974-11-30T00:00:00+03:00');
 
+const PHASE1_ROUNDS = 12; // 4 waves of 3 matchups across 7 categories
+const DRILL_ROUNDS = 9;   // 3 fine-calibration questions for each of Top 3
+const TOTAL_STEPS = PHASE1_ROUNDS + DRILL_ROUNDS; // 21 total taps
+
 const ICONS = {
   footwear: `<svg viewBox="0 0 24 24" fill="none" stroke="#eef5f2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15c0-1.5 1-3 2.5-3.5L9 10l2-4 2 2c1.5 1.5 3.5 2 6 2.5 1.2.2 2 1.2 2 2.5v2H4z"/><path d="M4 17h17"/></svg>`,
   timepieces: `<svg viewBox="0 0 24 24" fill="none" stroke="#eef5f2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6"/><path d="M12 9v3l2 1.5"/><path d="M9.5 3h5l.5 3h-6z"/><path d="M9.5 21h5l.5-3h-6z"/></svg>`,
+  fragrance: `<svg viewBox="0 0 24 24" fill="none" stroke="#eef5f2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="9" width="12" height="12" rx="2.5"/><path d="M9.5 9V6.5h5V9"/><path d="M10.5 4h3v2.5h-3z"/><path d="M9 14h6"/></svg>`,
   audio: `<svg viewBox="0 0 24 24" fill="none" stroke="#eef5f2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="4" height="7" rx="2"/><rect x="17" y="13" width="4" height="7" rx="2"/></svg>`,
   carry: `<svg viewBox="0 0 24 24" fill="none" stroke="#eef5f2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M15 12.5h6"/><circle cx="16.5" cy="12.5" r="1"/></svg>`,
   desk: `<svg viewBox="0 0 24 24" fill="none" stroke="#eef5f2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h10v8a4 4 0 0 1-4 4h-2a4 4 0 0 1-4-4V8z"/><path d="M16 10h2a2 2 0 0 1 0 4h-2"/><path d="M8 4v2M12 4v2"/></svg>`,
@@ -62,6 +67,30 @@ const CATEGORIES = [
         q: 'Visual Presence',
         a: { label: 'Ultra-Slim & Minimalist', desc: 'Clean dial that sits effortlessly flat.', value: 'Minimalist Slim Profile' },
         b: { label: 'Bold, Statement Dial', desc: 'Chronograph detail with confident presence.', value: 'Bold Statement Dial' }
+      }
+    ]
+  },
+  {
+    id: 'fragrance',
+    name: 'Perfume & Cologne',
+    tag: 'SCENT & SIGNATURE',
+    desc: 'Refined Eau de Parfum, crisp everyday cologne, or curated discovery set.',
+    icon: ICONS.fragrance,
+    drill: [
+      {
+        q: 'Scent Character',
+        a: { label: 'Fresh, Crisp & Woody', desc: 'Clean bergamot, cedarwood, and effortless confidence.', value: 'Fresh, Crisp & Woody' },
+        b: { label: 'Warm, Amber & Spiced', desc: 'Rich oud, subtle leather, and deep evening warmth.', value: 'Warm, Amber & Spiced' }
+      },
+      {
+        q: 'Bottle Format',
+        a: { label: 'Full Signature Bottle (EDP)', desc: 'A dedicated, long-lasting statement bottle.', value: 'Full Signature Bottle (EDP)' },
+        b: { label: 'Curated Discovery / Travel Set', desc: 'Multiple refined scents to rotate by occasion.', value: 'Curated Discovery / Travel Set' }
+      },
+      {
+        q: 'Wearing Occasion',
+        a: { label: 'Clean Daily & Office Wear', desc: 'Subtle, polished projection for everyday presence.', value: 'Subtle Daily / Office Scent' },
+        b: { label: 'Bold Evening & Special Events', desc: 'Distinguished, memorable trail for nights out.', value: 'Bold Evening / Occasion Scent' }
       }
     ]
   },
@@ -196,7 +225,7 @@ function showToast(msg) {
   setTimeout(() => t.classList.remove('show'), 2600);
 }
 
-/* ==================== STAGE 1: SWISS TOURNAMENT ==================== */
+/* ==================== STAGE 1: 7-CATEGORY SWISS TOURNAMENT ==================== */
 function resetQuiz() {
   state.step = 0;
   state.wins = {};
@@ -215,10 +244,25 @@ function pairKey(a, b) {
   return [a, b].sort().join('|');
 }
 
+function getWinRate(id) {
+  const played = state.opponents[id].length;
+  return played === 0 ? 0 : state.wins[id] / played;
+}
+
+/* Generates a 3-pair wave prioritizing categories with the fewest matches played */
 function generateWave() {
-  const sorted = [...CATEGORIES]
-    .sort((a, b) => (state.wins[b.id] - state.wins[a.id]) || (Math.random() - 0.5))
+  const prioritized = [...CATEGORIES]
+    .sort((a, b) => {
+      const mDiff = state.opponents[a.id].length - state.opponents[b.id].length;
+      if (mDiff !== 0) return mDiff;
+      const rDiff = getWinRate(b.id) - getWinRate(a.id);
+      if (Math.abs(rDiff) > 0.001) return rDiff;
+      return Math.random() - 0.5;
+    })
     .map((c) => c.id);
+
+  // Pick the 6 categories with the fewest games so the 1 sitting out rotates every wave
+  const pool = prioritized.slice(0, 6);
 
   function solve(rem, pairs) {
     if (rem.length === 0) return pairs;
@@ -233,18 +277,41 @@ function generateWave() {
     }
     return null;
   }
-  return solve(sorted, []) || [[sorted[0], sorted[1]], [sorted[2], sorted[3]], [sorted[4], sorted[5]]];
+
+  const matched = solve(pool, []);
+  if (matched) return matched;
+
+  // Fallback across all 7 categories if pool edges collide
+  const fallbackPairs = [];
+  const used = new Set();
+  for (let i = 0; i < prioritized.length && fallbackPairs.length < 3; i++) {
+    if (used.has(prioritized[i])) continue;
+    for (let j = i + 1; j < prioritized.length; j++) {
+      if (used.has(prioritized[j])) continue;
+      if (!state.played[pairKey(prioritized[i], prioritized[j])]) {
+        fallbackPairs.push([prioritized[i], prioritized[j]]);
+        used.add(prioritized[i]);
+        used.add(prioritized[j]);
+        break;
+      }
+    }
+  }
+  return fallbackPairs;
 }
 
 function computeRankings() {
   return [...CATEGORIES].sort((a, b) => {
-    const wDiff = state.wins[b.id] - state.wins[a.id];
-    if (wDiff !== 0) return wDiff;
+    const rDiff = getWinRate(b.id) - getWinRate(a.id);
+    if (Math.abs(rDiff) > 0.001) return rDiff;
+
+    // Direct head-to-head tiebreaker
     const h2h = state.played[pairKey(a.id, b.id)];
     if (h2h === a.id) return -1;
     if (h2h === b.id) return 1;
-    const buchA = state.opponents[a.id].reduce((s, o) => s + state.wins[o], 0);
-    const buchB = state.opponents[b.id].reduce((s, o) => s + state.wins[o], 0);
+
+    // Buchholz average opponent win-rate tiebreaker
+    const buchA = state.opponents[a.id].reduce((s, o) => s + getWinRate(o), 0) / (state.opponents[a.id].length || 1);
+    const buchB = state.opponents[b.id].reduce((s, o) => s + getWinRate(o), 0) / (state.opponents[b.id].length || 1);
     return buchB - buchA;
   });
 }
@@ -267,35 +334,34 @@ function fillChoiceCard(btn, iconSvg, tag, title, desc, onClick) {
 }
 
 function renderStep() {
-  const total = 18;
   const current = state.step + 1;
-  el('stepCounter').textContent = `${current} / ${total}`;
-  el('progressFill').style.width = `${(state.step / total) * 100}%`;
+  el('stepCounter').textContent = `${current} / ${TOTAL_STEPS}`;
+  el('progressFill').style.width = `${(state.step / TOTAL_STEPS) * 100}%`;
 
-  if (state.step < 9) {
+  if (state.step < PHASE1_ROUNDS) {
     if (state.queue.length === 0) state.queue = generateWave();
     const [idA, idB] = state.queue[0];
     const catA = CATEGORIES.find((c) => c.id === idA);
     const catB = CATEGORIES.find((c) => c.id === idB);
 
     el('phaseLabel').textContent = 'PHASE 01 // OBJECT INDEX';
-    el('headerStatus').textContent = `INDEXING ${current}/18`;
-    el('promptTitle').textContent = 'Which object feels more aligned with your taste?';
+    el('headerStatus').textContent = `INDEXING ${current}/${TOTAL_STEPS}`;
+    el('promptTitle').textContent = 'Which item feels more aligned with your taste?';
     el('promptSub').textContent = 'Tap the option that appeals to you first.';
 
     fillChoiceCard(el('choiceA'), catA.icon, catA.tag, catA.name, catA.desc, () => pickPhase1(idA, idB, idA));
     fillChoiceCard(el('choiceB'), catB.icon, catB.tag, catB.name, catB.desc, () => pickPhase1(idA, idB, idB));
   } else {
-    const drillIdx = state.step - 9;
+    const drillIdx = state.step - PHASE1_ROUNDS;
     const catIdx = Math.floor(drillIdx / 3);
     const qIdx = drillIdx % 3;
     const cat = state.top3[catIdx];
     const q = cat.drill[qIdx];
 
     el('phaseLabel').textContent = 'PHASE 02 // FINE CALIBRATION';
-    el('headerStatus').textContent = `REFINING ${current}/18`;
+    el('headerStatus').textContent = `REFINING ${current}/${TOTAL_STEPS}`;
     el('promptTitle').textContent = `${cat.name}: ${q.q}`;
-    el('promptSub').textContent = 'Select the finish or build that fits you best.';
+    el('promptSub').textContent = 'Select the finish or style that fits you best.';
 
     fillChoiceCard(el('choiceA'), cat.icon, 'OPTION A', q.a.label, q.a.desc, () => pickPhase2(cat.id, q.q, q.a.value));
     fillChoiceCard(el('choiceB'), cat.icon, 'OPTION B', q.b.label, q.b.desc, () => pickPhase2(cat.id, q.q, q.b.value));
@@ -310,7 +376,7 @@ function pickPhase1(idA, idB, winnerId) {
   state.opponents[idB].push(idA);
   state.step += 1;
 
-  if (state.step === 9) {
+  if (state.step === PHASE1_ROUNDS) {
     state.top3 = computeRankings().slice(0, 3);
     state.top3.forEach((c) => { state.blueprints[c.id] = []; });
   }
@@ -320,7 +386,7 @@ function pickPhase1(idA, idB, winnerId) {
 async function pickPhase2(catId, qLabel, chosenValue) {
   state.blueprints[catId].push({ q: qLabel, a: chosenValue });
   state.step += 1;
-  if (state.step >= 18) {
+  if (state.step >= TOTAL_STEPS) {
     await submitCalibrationAndGoToEnvelope();
   } else {
     renderStep();
@@ -331,8 +397,11 @@ async function submitCalibrationAndGoToEnvelope() {
   const ranked = computeRankings();
   const allAns = Object.values(state.blueprints).flat().map((x) => x.a).join(' ').toLowerCase();
   let archetype = 'Precision Modernist';
-  if (allAns.includes('leather') || allAns.includes('analog')) archetype = 'Tactile Classicist';
-  else if (allAns.includes('matte') || allAns.includes('minimal')) archetype = 'Architectural Minimalist';
+  if (allAns.includes('leather') || allAns.includes('analog') || allAns.includes('oud') || allAns.includes('woody')) {
+    archetype = 'Tactile Classicist';
+  } else if (allAns.includes('matte') || allAns.includes('minimal')) {
+    archetype = 'Architectural Minimalist';
+  }
 
   const payload = {
     name: state.name || 'Dad',
@@ -522,10 +591,10 @@ let particles = [];
 let rockets = [];
 
 const FIREWORK_PALETTES = [
-  ['#34d399', '#10b981', '#a7f3d0', '#ffffff'], // Signature Emerald & White
-  ['#ffffff', '#d8eae2', '#9fb4ab', '#6ee7b7'], // Liquid Chrome & Mint
-  ['#fde68a', '#fbbf24', '#34d399', '#ffffff'], // Champagne Gold & Emerald
-  ['#6ee7b7', '#059669', '#e2f3ec', '#fde68a']  // Deep Sage, Chrome & Gold
+  ['#34d399', '#10b981', '#a7f3d0', '#ffffff'],
+  ['#ffffff', '#d8eae2', '#9fb4ab', '#6ee7b7'],
+  ['#fde68a', '#fbbf24', '#34d399', '#ffffff'],
+  ['#6ee7b7', '#059669', '#e2f3ec', '#fde68a']
 ];
 
 function resizeCanvas() {
