@@ -1,0 +1,16 @@
+{
+  "name": "aura-birthday-suite",
+  "version": "1.0.0",
+  "description": "AURA Taste Index + Happy 52nd Birthday Dad unified experience with MongoDB",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "mongoose": "^8.5.0"
+  }
+}

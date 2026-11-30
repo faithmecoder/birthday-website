@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>AURA // Index</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <canvas id="particleCanvas"></canvas>
+
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="chrome-ring ring-1"></div>
+    <div class="chrome-ring ring-2"></div>
+    <div class="sphere sphere-emerald-lg"></div>
+    <div class="sphere sphere-chrome-md"></div>
+    <div class="sphere sphere-emerald-sm"></div>
+    <div class="sphere sphere-chrome-xs"></div>
+  </div>
+
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-orb"></div>
+        <span id="brandText">AURA <span>//</span> INDEX</span>
+      </div>
+      <div class="status-pill" id="headerStatus">CALIBRATION READY</div>
+    </header>
+
+    <main class="main-stage">
+      <!-- ==================== STAGE 1A: AURA WELCOME ==================== -->
+      <section id="screenWelcome" class="screen active">
+        <div class="glass-panel welcome-card">
+          <div class="emblem-wrap">
+            <div class="emblem-ring"></div>
+            <div class="emblem-core"></div>
+          </div>
+          <div class="eyebrow">AURA // TASTE INDEX</div>
+          <h1 class="chrome-title">Aesthetic &amp; Object Calibration</h1>
+          <p class="subtitle">
+            A rapid visual calibration study. Tap whichever object or finish feels more aligned with your personal taste.
+          </p>
+
+          <div class="input-group">
+            <label class="input-label" for="participantName">Initials or First Name (Optional)</label>
+            <input id="participantName" class="glass-input" type="text" placeholder="e.g.Mark / J.M." maxlength="32" />
+          </div>
+
+          <button id="btnStart" class="btn-primary" type="button">Begin Calibration →</button>
+          <p class="meta-note">18 rapid visual selections • Takes under 90 seconds</p>
+        </div>
+      </section>
+
+      <!-- ==================== STAGE 1B: PAIRWISE MATCHUP ==================== -->
+      <section id="screenMatchup" class="screen">
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span id="phaseLabel">PHASE 01 // OBJECT INDEX</span>
+            <span id="stepCounter">1 / 18</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+
+        <div class="prompt-header">
+          <h2 class="prompt-title" id="promptTitle">Which object feels more aligned with your taste?</h2>
+          <p class="prompt-sub" id="promptSub">Go with your first instinct.</p>
+        </div>
+
+        <div class="versus-grid">
+          <button class="choice-card" id="choiceA" type="button"></button>
+          <div class="vs-badge">VS</div>
+          <button class="choice-card" id="choiceB" type="button"></button>
+        </div>
+      </section>
+
+      <!-- ==================== STAGE 2: 3D GLASS ENVELOPE ==================== -->
+      <section id="screenEnvelope" class="screen">
+        <div class="glass-panel envelope-stage">
+          <div class="eyebrow">PROFILE CALIBRATED // SPECIAL EDITION</div>
+          <h2 class="chrome-title">A Sealed Edition Awaits</h2>
+          <p class="subtitle" id="envelopeSubtitle">
+            Your preferences have been recorded. This sealed edition unlocks at the scheduled time.
+          </p>
+
+          <div class="countdown-grid" id="countdownGrid">
+            <div class="time-tile"><div class="time-num" id="cdDays">00</div><div class="time-lbl">Days</div></div>
+            <div class="time-tile"><div class="time-num" id="cdHours">00</div><div class="time-lbl">Hours</div></div>
+            <div class="time-tile"><div class="time-num" id="cdMins">00</div><div class="time-lbl">Mins</div></div>
+            <div class="time-tile"><div class="time-num" id="cdSecs">00</div><div class="time-lbl">Secs</div></div>
+          </div>
+
+          <div class="envelope-wrapper" id="envelopeWrapper" title="Tap to open">
+            <div class="envelope-body">
+              <div class="envelope-flap"></div>
+              <div class="envelope-card">
+                <div class="eyebrow" style="margin-bottom:4px;">EDITION // NOV 30, 1974</div>
+                <div style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:1.1rem; color:#fff;">Happy 52nd Birthday, Dad</div>
+              </div>
+              <div class="envelope-pocket"></div>
+              <div class="wax-seal" id="waxSeal">
+                <span id="sealIcon" style="font-size:1.1rem;">🔒</span>
+                <span style="font-size:0.62rem; letter-spacing:0.12em;">52 // 30</span>
+              </div>
+            </div>
+          </div>
+
+          <p class="meta-note" id="envelopeHint">Locked until scheduled release time.</p>
+        </div>
+      </section>
+
+      <!-- ==================== STAGE 3: HAPPY 52ND BIRTHDAY DAD ==================== -->
+      <section id="screenBirthday" class="screen">
+        <div class="bday-stack">
+          <!-- Hero -->
+          <div class="glass-panel" style="text-align:center;">
+            <div class="milestone-pill">NOVEMBER 30, 1974 — NOVEMBER 30, 2026 • 52ND BIRTHDAY</div>
+            <h1 class="chrome-title">Happy 52nd Birthday, Dad</h1>
+            <p class="subtitle">
+              Celebrating 52 years of quiet strength, steady wisdom, and the unmistakable legacy you build every single day.
+            </p>
+            <button id="btnCelebrate" class="btn-primary" type="button">Celebrate ✨</button>
+          </div>
+
+          <!-- Live 52 Years Chronometer -->
+          <div class="glass-panel">
+            <div class="eyebrow">52 YEARS IN MOTION // SINCE NOV 30, 1974</div>
+            <div class="stat-grid">
+              <div class="stat-card"><div class="stat-val" id="chronoYears">52</div><div class="stat-lbl">Years</div></div>
+              <div class="stat-card"><div class="stat-val" id="chronoDays">0</div><div class="stat-lbl">Days Lived</div></div>
+              <div class="stat-card"><div class="stat-val" id="chronoHours">0</div><div class="stat-lbl">Hours</div></div>
+              <div class="stat-card"><div class="stat-val" id="chronoSecs">0</div><div class="stat-lbl">Seconds</div></div>
+            </div>
+            <p class="meta-note" style="text-align:center;">Vintage 1974 Original • Sagittarius • Year of the Wood Tiger</p>
+          </div>
+
+          <!-- Appreciation Cards -->
+          <div class="glass-panel">
+            <div class="eyebrow">WHAT DEFINES YOU</div>
+            <h2 class="prompt-title">Four Pillars of Appreciation</h2>
+            <div class="appreciation-grid">
+              <div class="appreciation-card">
+                <h3>Strength &amp; Guidance</h3>
+                <p>Steady in every storm, always showing up with calm resolve and a clear sense of direction.</p>
+              </div>
+              <div class="appreciation-card">
+                <h3>Quiet Wisdom</h3>
+                <p>Lessons shared not just in words, but in discipline, integrity, and the way you carry yourself.</p>
+              </div>
+              <div class="appreciation-card">
+                <h3>Unwavering Support</h3>
+                <p>Always believing in our dreams and giving us the foundation to aim higher every year.</p>
+              </div>
+              <div class="appreciation-card">
+                <h3>Timeless Character</h3>
+                <p>Fifty-two years of grace, humor, and genuine warmth that leaves a mark on everyone you meet.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Captured Moments Photo Gallery -->
+          <div class="glass-panel">
+            <div class="eyebrow">CAPTURED MOMENTS</div>
+            <h2 class="prompt-title">Memories Through the Years</h2>
+            <div class="gallery-grid" id="photoGallery"></div>
+          </div>
+
+          <!-- Birthday Letter -->
+          <div class="glass-panel">
+            <div class="eyebrow">A NOTE FOR YOU</div>
+            <h2 class="prompt-title" style="margin-bottom:12px;">Dear Dad,</h2>
+            <p style="color:var(--text-secondary); margin-bottom:12px;">
+              Happy 52nd Birthday! Thank you for being our anchor, our mentor, and our biggest supporter. Every sacrifice you have made and every piece of advice you have shared has shaped who we are today.
+            </p>
+            <p style="color:var(--text-secondary);">
+              May this new chapter bring you good health, deep peace, laughter, and every good thing you deserve. Here is to 52 incredible years—and many more ahead.
+            </p>
+          </div>
+
+          <!-- Interactive Make a Wish -->
+          <div class="glass-panel wish-box">
+            <div class="eyebrow">MAKE A WISH</div>
+            <h2 class="prompt-title">52nd Birthday Candle</h2>
+            <div class="candle-wrap">
+              <div class="flame" id="candleFlame"></div>
+              <div class="candle-stick"></div>
+            </div>
+            <p class="subtitle" id="wishMessage">Close your eyes, make a wish, and tap below.</p>
+            <button id="btnWish" class="btn-primary" type="button">Make a Wish</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>AESTHETIC INDEX STUDIO</span>
+      <!-- Tap 4 times within 3 seconds to open Creator Studio -->
+      <button id="secretTrigger" class="secret-trigger" type="button">AURA // v3.0</button>
+    </footer>
+  </div>
+
+  <!-- CREATOR STUDIO MODAL (Gift Insights + Timer + Photos) -->
+  <div id="adminModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">AURA // CREATOR STUDIO</div>
+        <button id="btnCloseAdmin" class="modal-close" type="button" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body" id="adminBody"></div>
+    </div>
+  </div>
+
+  <!-- PHOTO LIGHTBOX MODAL -->
+  <div id="lightboxModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div style="text-align:center; max-width:94vw;">
+      <img id="lightboxImg" class="lightbox-img" src="" alt="Memory" />
+      <p id="lightboxCaption" style="color:#fff; margin-top:10px; font-size:0.9rem;"></p>
+      <div style="display:flex; justify-content:center; gap:10px; margin-top:12px;">
+        <button id="lbPrev" class="btn-secondary" type="button">← Prev</button>
+        <button id="lbClose" class="btn-secondary" type="button">Close</button>
+        <button id="lbNext" class="btn-secondary" type="button">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="/js/app.js"></script>
+</body>
+</html>
