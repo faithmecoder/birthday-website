@@ -1,7 +1,7 @@
 /* =========================================================
    AURA // TASTE INDEX + HAPPY 52ND BIRTHDAY DAD
    Complete Frontend: 7-Category Swiss Tournament (incl. Perfume),
-   3D Envelope, Full-Page Fireworks, Photo Reordering & Studio
+   Full Undo/Back Navigation, 3D Envelope, Fireworks & Studio
    ========================================================= */
 const ADMIN_PIN = 'faith2026';
 const DEFAULT_UNLOCK_ISO = '2026-11-30T09:00:00+03:00';
@@ -202,6 +202,7 @@ let state = {
   queue: [],
   top3: [],
   blueprints: {},
+  history: [],
   unlockAt: new Date(DEFAULT_UNLOCK_ISO),
   isUnlocked: false,
   photos: [],
@@ -225,7 +226,7 @@ function showToast(msg) {
   setTimeout(() => t.classList.remove('show'), 2600);
 }
 
-/* ==================== STAGE 1: 7-CATEGORY SWISS TOURNAMENT ==================== */
+/* ==================== STAGE 1: 7-CATEGORY SWISS TOURNAMENT & UNDO ==================== */
 function resetQuiz() {
   state.step = 0;
   state.wins = {};
@@ -234,10 +235,44 @@ function resetQuiz() {
   state.queue = [];
   state.top3 = [];
   state.blueprints = {};
+  state.history = [];
   CATEGORIES.forEach((c) => {
     state.wins[c.id] = 0;
     state.opponents[c.id] = [];
   });
+}
+
+function pushHistory() {
+  state.history.push({
+    step: state.step,
+    wins: { ...state.wins },
+    played: { ...state.played },
+    opponents: Object.fromEntries(
+      Object.entries(state.opponents).map(([k, v]) => [k, [...v]])
+    ),
+    queue: state.queue.map((pair) => [...pair]),
+    top3Ids: state.top3.map((c) => c.id),
+    blueprints: Object.fromEntries(
+      Object.entries(state.blueprints).map(([k, v]) => [k, v.map((item) => ({ ...item }))])
+    )
+  });
+}
+
+function stepBack() {
+  if (!state.history || state.history.length === 0) {
+    el('headerStatus').textContent = 'CALIBRATION READY';
+    showScreen('screenWelcome');
+    return;
+  }
+  const prev = state.history.pop();
+  state.step = prev.step;
+  state.wins = prev.wins;
+  state.played = prev.played;
+  state.opponents = prev.opponents;
+  state.queue = prev.queue;
+  state.top3 = prev.top3Ids.map((id) => CATEGORIES.find((c) => c.id === id));
+  state.blueprints = prev.blueprints;
+  renderStep();
 }
 
 function pairKey(a, b) {
@@ -249,7 +284,6 @@ function getWinRate(id) {
   return played === 0 ? 0 : state.wins[id] / played;
 }
 
-/* Generates a 3-pair wave prioritizing categories with the fewest matches played */
 function generateWave() {
   const prioritized = [...CATEGORIES]
     .sort((a, b) => {
@@ -261,7 +295,6 @@ function generateWave() {
     })
     .map((c) => c.id);
 
-  // Pick the 6 categories with the fewest games so the 1 sitting out rotates every wave
   const pool = prioritized.slice(0, 6);
 
   function solve(rem, pairs) {
@@ -281,7 +314,6 @@ function generateWave() {
   const matched = solve(pool, []);
   if (matched) return matched;
 
-  // Fallback across all 7 categories if pool edges collide
   const fallbackPairs = [];
   const used = new Set();
   for (let i = 0; i < prioritized.length && fallbackPairs.length < 3; i++) {
@@ -304,12 +336,10 @@ function computeRankings() {
     const rDiff = getWinRate(b.id) - getWinRate(a.id);
     if (Math.abs(rDiff) > 0.001) return rDiff;
 
-    // Direct head-to-head tiebreaker
     const h2h = state.played[pairKey(a.id, b.id)];
     if (h2h === a.id) return -1;
     if (h2h === b.id) return 1;
 
-    // Buchholz average opponent win-rate tiebreaker
     const buchA = state.opponents[a.id].reduce((s, o) => s + getWinRate(o), 0) / (state.opponents[a.id].length || 1);
     const buchB = state.opponents[b.id].reduce((s, o) => s + getWinRate(o), 0) / (state.opponents[b.id].length || 1);
     return buchB - buchA;
@@ -337,6 +367,7 @@ function renderStep() {
   const current = state.step + 1;
   el('stepCounter').textContent = `${current} / ${TOTAL_STEPS}`;
   el('progressFill').style.width = `${(state.step / TOTAL_STEPS) * 100}%`;
+  el('btnStepBack').textContent = state.step === 0 ? '← Start' : '← Back';
 
   if (state.step < PHASE1_ROUNDS) {
     if (state.queue.length === 0) state.queue = generateWave();
@@ -344,7 +375,7 @@ function renderStep() {
     const catA = CATEGORIES.find((c) => c.id === idA);
     const catB = CATEGORIES.find((c) => c.id === idB);
 
-    el('phaseLabel').textContent = 'PHASE 01 // OBJECT INDEX';
+    el('phaseLabel').textContent = 'PHASE 01';
     el('headerStatus').textContent = `INDEXING ${current}/${TOTAL_STEPS}`;
     el('promptTitle').textContent = 'Which item feels more aligned with your taste?';
     el('promptSub').textContent = 'Tap the option that appeals to you first.';
@@ -358,7 +389,7 @@ function renderStep() {
     const cat = state.top3[catIdx];
     const q = cat.drill[qIdx];
 
-    el('phaseLabel').textContent = 'PHASE 02 // FINE CALIBRATION';
+    el('phaseLabel').textContent = 'PHASE 02';
     el('headerStatus').textContent = `REFINING ${current}/${TOTAL_STEPS}`;
     el('promptTitle').textContent = `${cat.name}: ${q.q}`;
     el('promptSub').textContent = 'Select the finish or style that fits you best.';
@@ -369,6 +400,7 @@ function renderStep() {
 }
 
 function pickPhase1(idA, idB, winnerId) {
+  pushHistory();
   state.queue.shift();
   state.wins[winnerId] += 1;
   state.played[pairKey(idA, idB)] = winnerId;
@@ -384,6 +416,7 @@ function pickPhase1(idA, idB, winnerId) {
 }
 
 async function pickPhase2(catId, qLabel, chosenValue) {
+  pushHistory();
   state.blueprints[catId].push({ q: qLabel, a: chosenValue });
   state.step += 1;
   if (state.step >= TOTAL_STEPS) {
@@ -1068,12 +1101,27 @@ window.deletePhoto = async function (id) {
   renderPhotosTab();
 };
 
-/* ==================== INIT ==================== */
+/* ==================== NAVIGATION & INIT ==================== */
 el('btnStart').addEventListener('click', () => {
   resetQuiz();
   state.name = el('participantName').value.trim();
   showScreen('screenMatchup');
   renderStep();
+});
+
+el('btnStepBack').addEventListener('click', stepBack);
+
+el('btnBackToWelcome').addEventListener('click', () => {
+  el('brandText').innerHTML = 'AURA <span>//</span> INDEX';
+  el('headerStatus').textContent = 'CALIBRATION READY';
+  showScreen('screenWelcome');
+});
+
+el('btnBackToEnvelope').addEventListener('click', async () => {
+  await fetchConfig();
+  el('brandText').innerHTML = 'AURA <span>//</span> INDEX';
+  el('headerStatus').textContent = 'EDITION READY';
+  showScreen('screenEnvelope');
 });
 
 el('btnCloseAdmin').addEventListener('click', () => el('adminModal').classList.remove('open'));

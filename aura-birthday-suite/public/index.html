@@ -57,13 +57,13 @@
       <!-- ==================== STAGE 1B: PAIRWISE MATCHUP ==================== -->
       <section id="screenMatchup" class="screen">
         <div class="progress-wrap">
-          <div class="progress-meta">
-            <span id="phaseLabel">PHASE 01 // OBJECT INDEX</span>
-            <span id="stepCounter">1 / 18</span>
+          <div class="progress-meta" style="align-items:center;">
+            <button id="btnStepBack" class="btn-secondary" type="button" style="min-height:34px; padding:4px 14px; font-size:0.7rem;">← Back</button>
+            <span><span id="phaseLabel">PHASE 01</span> • <strong id="stepCounter" style="color:#fff;">1 / 21</strong></span>
           </div>
-          <div class="progress-track">
-            <div class="progress-fill" id="progressFill"></div>
-          </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
         </div>
 
         <div class="prompt-header">
@@ -110,12 +110,18 @@
           </div>
 
           <p class="meta-note" id="envelopeHint">Locked until scheduled release time.</p>
+          <div style="margin-top:16px;">
+            <button id="btnBackToWelcome" class="btn-secondary" type="button" style="min-height:36px; padding:6px 16px; font-size:0.7rem;">← Redo Calibration</button>
+          </div>
         </div>
       </section>
 
       <!-- ==================== STAGE 3: HAPPY 52ND BIRTHDAY DAD ==================== -->
       <section id="screenBirthday" class="screen">
         <div class="bday-stack">
+          <div style="display:flex; justify-content:flex-start;">
+            <button id="btnBackToEnvelope" class="btn-secondary" type="button" style="min-height:36px; padding:6px 16px; font-size:0.72rem;">← Back to Envelope</button>
+          </div>
           <!-- Hero -->
           <div class="glass-panel hero-calligraphy" style="text-align:center;">
           <div class="milestone-pill">November 30, 1974 — November 30, 2026 • 52nd Birthday</div>
