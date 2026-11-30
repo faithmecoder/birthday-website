@@ -1,18 +1,19 @@
 /* =========================================================
    AURA // TASTE INDEX + HAPPY 52ND BIRTHDAY DAD
-   Unified Frontend connected to Express + MongoDB
+   Complete Frontend: Swiss Tournament, 3D Envelope,
+   Full-Page Fireworks, Photo Reordering & Creator Studio
    ========================================================= */
 const ADMIN_PIN = 'faith2026';
 const DEFAULT_UNLOCK_ISO = '2026-11-30T09:00:00+03:00';
 const BIRTH_DATE = new Date('1974-11-30T00:00:00+03:00');
 
 const ICONS = {
-  footwear: `<svg viewBox="0 0 24 24"><path d="M4 15c0-1.5 1-3 2.5-3.5L9 10l2-4 2 2c1.5 1.5 3.5 2 6 2.5 1.2.2 2 1.2 2 2.5v2H4z"/><path d="M4 17h17"/></svg>`,
-  timepieces: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 9v3l2 1.5"/><path d="M9.5 3h5l.5 3h-6z"/><path d="M9.5 21h5l.5-3h-6z"/></svg>`,
-  audio: `<svg viewBox="0 0 24 24"><path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="4" height="7" rx="2"/><rect x="17" y="13" width="4" height="7" rx="2"/></svg>`,
-  carry: `<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M15 12.5h6"/><circle cx="16.5" cy="12.5" r="1"/></svg>`,
-  desk: `<svg viewBox="0 0 24 24"><path d="M6 8h10v8a4 4 0 0 1-4 4h-2a4 4 0 0 1-4-4V8z"/><path d="M16 10h2a2 2 0 0 1 0 4h-2"/><path d="M8 4v2M12 4v2"/></svg>`,
-  car: `<svg viewBox="0 0 24 24"><path d="M5 14l2-5h10l2 5"/><rect x="3" y="14" width="18" height="5" rx="2"/><circle cx="7.5" cy="19" r="1.5"/><circle cx="16.5" cy="19" r="1.5"/></svg>`
+  footwear: `<svg viewBox="0 0 24 24" fill="none" stroke="#eef5f2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15c0-1.5 1-3 2.5-3.5L9 10l2-4 2 2c1.5 1.5 3.5 2 6 2.5 1.2.2 2 1.2 2 2.5v2H4z"/><path d="M4 17h17"/></svg>`,
+  timepieces: `<svg viewBox="0 0 24 24" fill="none" stroke="#eef5f2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6"/><path d="M12 9v3l2 1.5"/><path d="M9.5 3h5l.5 3h-6z"/><path d="M9.5 21h5l.5-3h-6z"/></svg>`,
+  audio: `<svg viewBox="0 0 24 24" fill="none" stroke="#eef5f2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="4" height="7" rx="2"/><rect x="17" y="13" width="4" height="7" rx="2"/></svg>`,
+  carry: `<svg viewBox="0 0 24 24" fill="none" stroke="#eef5f2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M15 12.5h6"/><circle cx="16.5" cy="12.5" r="1"/></svg>`,
+  desk: `<svg viewBox="0 0 24 24" fill="none" stroke="#eef5f2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h10v8a4 4 0 0 1-4 4h-2a4 4 0 0 1-4-4V8z"/><path d="M16 10h2a2 2 0 0 1 0 4h-2"/><path d="M8 4v2M12 4v2"/></svg>`,
+  car: `<svg viewBox="0 0 24 24" fill="none" stroke="#eef5f2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 14l2-5h10l2 5"/><rect x="3" y="14" width="18" height="5" rx="2"/><circle cx="7.5" cy="19" r="1.5"/><circle cx="16.5" cy="19" r="1.5"/></svg>`
 };
 
 const CATEGORIES = [
@@ -23,9 +24,21 @@ const CATEGORIES = [
     desc: 'Clean everyday sneakers, smart loafers, or structured lace-ups.',
     icon: ICONS.footwear,
     drill: [
-      { q: 'Footwear Direction', a: { label: 'Professional / Smart-Casual', desc: 'Refined profile for work or sharp outings.', value: 'Professional / Smart-Casual' }, b: { label: 'Sport / Athletic', desc: 'Active cushioning and weekend comfort.', value: 'Sport / Athletic' } },
-      { q: 'Underfoot Structure', a: { label: 'Soft, Cushioned Sole', desc: 'Plush shock absorption for all-day walking.', value: 'Soft Cushioned Sole' }, b: { label: 'Firm, Structured Sole', desc: 'Grounded stability and crisp support.', value: 'Firm Structured Sole' } },
-      { q: 'Surface Material', a: { label: 'Breathable Knit / Fabric', desc: 'Lightweight mesh or flexible woven texture.', value: 'Breathable Knit / Fabric' }, b: { label: 'Sleek Leather / Structured', desc: 'Smooth, durable leather or matte finish.', value: 'Sleek Leather / Structured' } }
+      {
+        q: 'Footwear Direction',
+        a: { label: 'Professional / Smart-Casual', desc: 'Refined profile for work or sharp outings.', value: 'Professional / Smart-Casual' },
+        b: { label: 'Sport / Athletic', desc: 'Active cushioning and weekend comfort.', value: 'Sport / Athletic' }
+      },
+      {
+        q: 'Underfoot Structure',
+        a: { label: 'Soft, Cushioned Sole', desc: 'Plush shock absorption for all-day walking.', value: 'Soft Cushioned Sole' },
+        b: { label: 'Firm, Structured Sole', desc: 'Grounded stability and crisp support.', value: 'Firm Structured Sole' }
+      },
+      {
+        q: 'Surface Material',
+        a: { label: 'Breathable Knit / Fabric', desc: 'Lightweight mesh or flexible woven texture.', value: 'Breathable Knit / Fabric' },
+        b: { label: 'Sleek Leather / Structured', desc: 'Smooth, durable leather or matte finish.', value: 'Sleek Leather / Structured' }
+      }
     ]
   },
   {
@@ -35,9 +48,21 @@ const CATEGORIES = [
     desc: 'Minimalist analog watches, smartwatches, sunglasses, or caps.',
     icon: ICONS.timepieces,
     drill: [
-      { q: 'Primary Accent', a: { label: 'Classic Analog Watch', desc: 'Timeless dial craftsmanship and poise.', value: 'Classic Analog Watch' }, b: { label: 'Smartwatch / Connected', desc: 'Fitness tracking, alerts, and sleek glass.', value: 'Smartwatch' } },
-      { q: 'Strap & Finish', a: { label: 'Brushed Metal / Chrome Link', desc: 'Cool metallic weight and precision links.', value: 'Metal / Chrome Strap' }, b: { label: 'Matte Leather / Silicone', desc: 'Supple, understated wrist comfort.', value: 'Leather / Silicone Strap' } },
-      { q: 'Visual Presence', a: { label: 'Ultra-Slim & Minimalist', desc: 'Clean dial that sits effortlessly flat.', value: 'Minimalist Slim Profile' }, b: { label: 'Bold, Statement Dial', desc: 'Chronograph detail with confident presence.', value: 'Bold Statement Dial' } }
+      {
+        q: 'Primary Accent',
+        a: { label: 'Classic Analog Watch', desc: 'Timeless dial craftsmanship and poise.', value: 'Classic Analog Watch' },
+        b: { label: 'Smartwatch / Connected', desc: 'Fitness tracking, alerts, and sleek glass.', value: 'Smartwatch' }
+      },
+      {
+        q: 'Strap & Finish',
+        a: { label: 'Brushed Metal / Chrome Link', desc: 'Cool metallic weight and precision links.', value: 'Metal / Chrome Strap' },
+        b: { label: 'Matte Leather / Silicone', desc: 'Supple, understated wrist comfort.', value: 'Leather / Silicone Strap' }
+      },
+      {
+        q: 'Visual Presence',
+        a: { label: 'Ultra-Slim & Minimalist', desc: 'Clean dial that sits effortlessly flat.', value: 'Minimalist Slim Profile' },
+        b: { label: 'Bold, Statement Dial', desc: 'Chronograph detail with confident presence.', value: 'Bold Statement Dial' }
+      }
     ]
   },
   {
@@ -47,9 +72,21 @@ const CATEGORIES = [
     desc: 'Noise-cancelling headphones, portable speakers, or sleek power banks.',
     icon: ICONS.audio,
     drill: [
-      { q: 'Preferred Utility', a: { label: 'Personal Audio', desc: 'Noise-cancelling headphones or portable speaker.', value: 'Headphones / Speaker' }, b: { label: 'Everyday Power & Charging', desc: 'Fast portable power bank or multi-charger.', value: 'Power Bank / Charging Tech' } },
-      { q: 'Form Factor', a: { label: 'Compact & Pocket-Ready', desc: 'Lightweight and easy to carry anywhere.', value: 'Compact & Portable' }, b: { label: 'Full-Size & Heavy-Duty', desc: 'Rich output, extended battery, solid build.', value: 'Full-Size Heavy-Duty' } },
-      { q: 'Hardware Finish', a: { label: 'Matte Charcoal Stealth', desc: 'Low-glare dark finish with subtle accents.', value: 'Matte Charcoal Finish' }, b: { label: 'Brushed Metallic Chrome', desc: 'Crisp silver and aluminum industrial feel.', value: 'Brushed Metallic Finish' } }
+      {
+        q: 'Preferred Utility',
+        a: { label: 'Personal Audio', desc: 'Noise-cancelling headphones or portable speaker.', value: 'Headphones / Speaker' },
+        b: { label: 'Everyday Power & Charging', desc: 'Fast portable power bank or multi-charger.', value: 'Power Bank / Charging Tech' }
+      },
+      {
+        q: 'Form Factor',
+        a: { label: 'Compact & Pocket-Ready', desc: 'Lightweight and easy to carry anywhere.', value: 'Compact & Portable' },
+        b: { label: 'Full-Size & Heavy-Duty', desc: 'Rich output, extended battery, solid build.', value: 'Full-Size Heavy-Duty' }
+      },
+      {
+        q: 'Hardware Finish',
+        a: { label: 'Matte Charcoal Stealth', desc: 'Low-glare dark finish with subtle accents.', value: 'Matte Charcoal Finish' },
+        b: { label: 'Brushed Metallic Chrome', desc: 'Crisp silver and aluminum industrial feel.', value: 'Brushed Metallic Finish' }
+      }
     ]
   },
   {
@@ -59,9 +96,21 @@ const CATEGORIES = [
     desc: 'Slim RFID wallets, leather cardholders, key organizers, or structured bags.',
     icon: ICONS.carry,
     drill: [
-      { q: 'Carry Format', a: { label: 'Pocket Essentials', desc: 'Slim leather cardholder, RFID wallet, or key organizer.', value: 'Slim Wallet / Key Organizer' }, b: { label: 'Structured Bag / Tech Organizer', desc: 'Clean backpack, weekender, or cable pouch.', value: 'Structured Bag / Tech Pouch' } },
-      { q: 'Capacity Style', a: { label: 'Ultra-Minimal & Thin', desc: 'Zero bulk—only the essentials.', value: 'Ultra-Minimal' }, b: { label: 'Multi-Compartment Organized', desc: 'Dedicated slots for everything in its place.', value: 'High-Capacity Organized' } },
-      { q: 'Material Feel', a: { label: 'Textured Full-Grain Leather', desc: 'Classic warmth that ages cleanly.', value: 'Textured Leather' }, b: { label: 'Weatherproof Technical Fabric', desc: 'Modern ballistic nylon and matte zippers.', value: 'Technical Weatherproof Fabric' } }
+      {
+        q: 'Carry Format',
+        a: { label: 'Pocket Essentials', desc: 'Slim leather cardholder, RFID wallet, or key organizer.', value: 'Slim Wallet / Key Organizer' },
+        b: { label: 'Structured Bag / Tech Organizer', desc: 'Clean backpack, weekender, or cable pouch.', value: 'Structured Bag / Tech Pouch' }
+      },
+      {
+        q: 'Capacity Style',
+        a: { label: 'Ultra-Minimal & Thin', desc: 'Zero bulk—only the essentials.', value: 'Ultra-Minimal' },
+        b: { label: 'Multi-Compartment Organized', desc: 'Dedicated slots for everything in its place.', value: 'High-Capacity Organized' }
+      },
+      {
+        q: 'Material Feel',
+        a: { label: 'Textured Full-Grain Leather', desc: 'Classic warmth that ages cleanly.', value: 'Textured Leather' },
+        b: { label: 'Weatherproof Technical Fabric', desc: 'Modern ballistic nylon and matte zippers.', value: 'Technical Weatherproof Fabric' }
+      }
     ]
   },
   {
@@ -71,9 +120,21 @@ const CATEGORIES = [
     desc: 'Insulated tumblers, temperature-control mugs, wireless desk lamps, or metal pens.',
     icon: ICONS.desk,
     drill: [
-      { q: 'Daily Companion', a: { label: 'Insulated Mug / Tumbler', desc: 'Keeps coffee or cold drinks at exact temperature.', value: 'Insulated Tumbler / Smart Mug' }, b: { label: 'Smart Desk Setup', desc: 'Wireless-charging desk lamp, stand, or weighted pen.', value: 'Smart Desk Lamp / Weighted Pen' } },
-      { q: 'Design Vibe', a: { label: 'Architectural Matte Black', desc: 'Clean, stealthy desk presence.', value: 'Matte Black Architectural' }, b: { label: 'Brushed Steel & Chrome', desc: 'Precision metallic shine and tactile weight.', value: 'Brushed Steel & Chrome' } },
-      { q: 'Usage Priority', a: { label: 'Built for On-the-Go', desc: 'Spill-proof, durable, ready for commutes.', value: 'Commute / Portable Ready' }, b: { label: 'Anchored at the Desk', desc: 'Refined stationary centerpiece for home or office.', value: 'Stationary Desk Piece' } }
+      {
+        q: 'Daily Companion',
+        a: { label: 'Insulated Mug / Tumbler', desc: 'Keeps coffee or cold drinks at exact temperature.', value: 'Insulated Tumbler / Smart Mug' },
+        b: { label: 'Smart Desk Setup', desc: 'Wireless-charging desk lamp, stand, or weighted pen.', value: 'Smart Desk Lamp / Weighted Pen' }
+      },
+      {
+        q: 'Design Vibe',
+        a: { label: 'Architectural Matte Black', desc: 'Clean, stealthy desk presence.', value: 'Matte Black Architectural' },
+        b: { label: 'Brushed Steel & Chrome', desc: 'Precision metallic shine and tactile weight.', value: 'Brushed Steel & Chrome' }
+      },
+      {
+        q: 'Usage Priority',
+        a: { label: 'Built for On-the-Go', desc: 'Spill-proof, durable, ready for commutes.', value: 'Commute / Portable Ready' },
+        b: { label: 'Anchored at the Desk', desc: 'Refined stationary centerpiece for home or office.', value: 'Stationary Desk Piece' }
+      }
     ]
   },
   {
@@ -83,9 +144,21 @@ const CATEGORIES = [
     desc: 'Cordless car vacuum, sleek magnetic phone mount, or cabin organizers.',
     icon: ICONS.car,
     drill: [
-      { q: 'Cabin Upgrade', a: { label: 'Cleanliness & Care', desc: 'Compact cordless car vacuum or trunk organizer.', value: 'Cordless Car Vacuum / Organizer' }, b: { label: 'Cockpit Tech & Mounts', desc: 'Magnetic wireless car charger or sleek dash mount.', value: 'Magnetic Charger / Dash Mount' } },
-      { q: 'Aesthetic Integration', a: { label: 'Stealth Matte Charcoal', desc: 'Blends seamlessly into dark interiors.', value: 'Stealth Matte Interior Match' }, b: { label: 'Metallic Chrome Accent', desc: 'Crisp alloy trim that elevates the cabin.', value: 'Metallic Chrome Trim' } },
-      { q: 'Size Preference', a: { label: 'Glovebox Compact', desc: 'Stows away neatly out of sight.', value: 'Glovebox Compact' }, b: { label: 'Heavy-Duty Performance', desc: 'Higher power and rugged everyday reliability.', value: 'Heavy-Duty Performance' } }
+      {
+        q: 'Cabin Upgrade',
+        a: { label: 'Cleanliness & Care', desc: 'Compact cordless car vacuum or trunk organizer.', value: 'Cordless Car Vacuum / Organizer' },
+        b: { label: 'Cockpit Tech & Mounts', desc: 'Magnetic wireless car charger or sleek dash mount.', value: 'Magnetic Charger / Dash Mount' }
+      },
+      {
+        q: 'Aesthetic Integration',
+        a: { label: 'Stealth Matte Charcoal', desc: 'Blends seamlessly into dark interiors.', value: 'Stealth Matte Interior Match' },
+        b: { label: 'Metallic Chrome Accent', desc: 'Crisp alloy trim that elevates the cabin.', value: 'Metallic Chrome Trim' }
+      },
+      {
+        q: 'Size Preference',
+        a: { label: 'Glovebox Compact', desc: 'Stows away neatly out of sight.', value: 'Glovebox Compact' },
+        b: { label: 'Heavy-Duty Performance', desc: 'Higher power and rugged everyday reliability.', value: 'Heavy-Duty Performance' }
+      }
     ]
   }
 ];
@@ -104,7 +177,8 @@ let state = {
   isUnlocked: false,
   photos: [],
   lightboxIdx: 0,
-  adminTab: 'insights'
+  adminTab: 'insights',
+  dragIdx: null
 };
 
 const el = (id) => document.getElementById(id);
@@ -411,6 +485,19 @@ el('lbNext').onclick = () => {
   updateLightbox();
 };
 
+// Mobile swipe support inside Lightbox
+let lbTouchStartX = 0;
+el('lightboxModal').addEventListener('touchstart', (e) => {
+  lbTouchStartX = e.changedTouches[0].screenX;
+}, { passive: true });
+el('lightboxModal').addEventListener('touchend', (e) => {
+  const dx = e.changedTouches[0].screenX - lbTouchStartX;
+  if (Math.abs(dx) > 45 && state.photos.length > 1) {
+    if (dx < 0) el('lbNext').click();
+    else el('lbPrev').click();
+  }
+}, { passive: true });
+
 let wishMade = false;
 el('btnWish').addEventListener('click', () => {
   wishMade = !wishMade;
@@ -426,12 +513,20 @@ el('btnWish').addEventListener('click', () => {
   }
 });
 
-el('btnCelebrate').addEventListener('click', () => fireParticles(100));
+el('btnCelebrate').addEventListener('click', () => launchFireworksShow());
 
-/* ==================== EMERALD & CHROME PARTICLES ==================== */
+/* ==================== FULL-PAGE EMERALD, CHROME & GOLD FIREWORKS ==================== */
 const canvas = el('particleCanvas');
 const ctx = canvas.getContext('2d');
 let particles = [];
+let rockets = [];
+
+const FIREWORK_PALETTES = [
+  ['#34d399', '#10b981', '#a7f3d0', '#ffffff'], // Signature Emerald & White
+  ['#ffffff', '#d8eae2', '#9fb4ab', '#6ee7b7'], // Liquid Chrome & Mint
+  ['#fde68a', '#fbbf24', '#34d399', '#ffffff'], // Champagne Gold & Emerald
+  ['#6ee7b7', '#059669', '#e2f3ec', '#fde68a']  // Deep Sage, Chrome & Gold
+];
 
 function resizeCanvas() {
   canvas.width = window.innerWidth;
@@ -440,36 +535,150 @@ function resizeCanvas() {
 window.addEventListener('resize', resizeCanvas);
 resizeCanvas();
 
+function spawnRocket(customX) {
+  const palette = FIREWORK_PALETTES[Math.floor(Math.random() * FIREWORK_PALETTES.length)];
+  const startX = customX !== undefined
+    ? customX
+    : canvas.width * (0.12 + Math.random() * 0.76);
+  const targetY = canvas.height * (0.14 + Math.random() * 0.36);
+
+  rockets.push({
+    x: startX,
+    y: canvas.height + 10,
+    vx: (Math.random() - 0.5) * 2.4,
+    vy: -(11 + Math.random() * 4.5),
+    targetY,
+    palette,
+    trail: []
+  });
+}
+
+function detonateFirework(x, y, palette) {
+  if (particles.length > 900) particles.splice(0, 250);
+
+  const sparkCount = 68;
+  for (let i = 0; i < sparkCount; i++) {
+    const angle = (Math.PI * 2 * i) / sparkCount + (Math.random() - 0.5) * 0.14;
+    const isOuterRing = i % 2 === 0;
+    const speed = isOuterRing
+      ? 4.2 + Math.random() * 3.8
+      : 1.6 + Math.random() * 2.6;
+
+    particles.push({
+      x,
+      y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      r: isOuterRing ? Math.random() * 2.4 + 1.4 : Math.random() * 1.8 + 1,
+      color: palette[Math.floor(Math.random() * palette.length)],
+      alpha: 1,
+      decay: 0.012 + Math.random() * 0.01,
+      gravity: 0.075,
+      drag: 0.965,
+      twinkle: Math.random() > 0.45,
+      trail: []
+    });
+  }
+}
+
+function launchFireworksShow() {
+  spawnRocket(canvas.width * 0.22);
+  setTimeout(() => spawnRocket(canvas.width * 0.5), 140);
+  setTimeout(() => spawnRocket(canvas.width * 0.78), 280);
+
+  for (let i = 0; i < 12; i++) {
+    setTimeout(() => spawnRocket(), 450 + i * 240);
+  }
+}
+
 function fireParticles(count = 70) {
-  const colors = ['#34d399', '#10b981', '#a7f3d0', '#eef5f2', '#9bb0a7'];
+  const colors = ['#34d399', '#10b981', '#a7f3d0', '#eef5f2', '#fde68a'];
   for (let i = 0; i < count; i++) {
     particles.push({
       x: canvas.width / 2,
       y: canvas.height / 2,
       vx: (Math.random() - 0.5) * 12,
       vy: (Math.random() - 0.65) * 13,
-      r: Math.random() * 4 + 2,
+      r: Math.random() * 3.5 + 1.8,
       color: colors[Math.floor(Math.random() * colors.length)],
-      alpha: 1
+      alpha: 1,
+      decay: 0.018,
+      gravity: 0.2,
+      drag: 0.98,
+      twinkle: false,
+      trail: []
     });
   }
 }
 
 function animateParticles() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.globalCompositeOperation = 'lighter';
+
+  rockets = rockets.filter((r) => {
+    r.trail.push({ x: r.x, y: r.y });
+    if (r.trail.length > 8) r.trail.shift();
+
+    r.x += r.vx;
+    r.y += r.vy;
+    r.vy += 0.16;
+
+    for (let i = 0; i < r.trail.length; i++) {
+      const pt = r.trail[i];
+      ctx.globalAlpha = (i / r.trail.length) * 0.65;
+      ctx.fillStyle = r.palette[0];
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(r.x, r.y, 2.6, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (r.vy >= -1.2 || r.y <= r.targetY) {
+      detonateFirework(r.x, r.y, r.palette);
+      return false;
+    }
+    return true;
+  });
+
   particles = particles.filter((p) => p.alpha > 0.02);
   particles.forEach((p) => {
+    p.trail.push({ x: p.x, y: p.y });
+    if (p.trail.length > 5) p.trail.shift();
+
+    p.vx *= p.drag;
+    p.vy *= p.drag;
+    p.vy += p.gravity;
     p.x += p.vx;
     p.y += p.vy;
-    p.vy += 0.22;
-    p.alpha *= 0.97;
-    ctx.globalAlpha = p.alpha;
+    p.alpha -= p.decay;
+
+    if (p.trail.length > 1) {
+      ctx.strokeStyle = p.color;
+      ctx.lineWidth = p.r * 0.75;
+      ctx.globalAlpha = Math.max(0, p.alpha * 0.45);
+      ctx.beginPath();
+      ctx.moveTo(p.trail[0].x, p.trail[0].y);
+      for (let i = 1; i < p.trail.length; i++) {
+        ctx.lineTo(p.trail[i].x, p.trail[i].y);
+      }
+      ctx.stroke();
+    }
+
+    const flickerAlpha = p.twinkle && Math.random() > 0.7 ? p.alpha * 0.4 : p.alpha;
+    ctx.globalAlpha = Math.max(0, flickerAlpha);
     ctx.fillStyle = p.color;
     ctx.beginPath();
     ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
     ctx.fill();
   });
+
   ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
   requestAnimationFrame(animateParticles);
 }
 animateParticles();
@@ -625,8 +834,14 @@ async function renderTimerTab() {
   el('btnDefaultTime').onclick = () => saveTime(DEFAULT_UNLOCK_ISO);
 }
 
+/* ==================== PHOTO GALLERY MANAGER + REORDERING ==================== */
 async function renderPhotosTab() {
   await loadPhotos();
+  renderPhotosListUI();
+}
+
+function renderPhotosListUI() {
+  const total = state.photos.length;
   el('adminTabContent').innerHTML = `
     <div class="session-card">
       <div class="input-label">Add New Birthday Photo (Compressed &amp; Saved to MongoDB)</div>
@@ -635,13 +850,55 @@ async function renderPhotosTab() {
       <input id="photoYear" class="glass-input" type="text" placeholder="Year (e.g. 2024)" style="margin-bottom:12px;" />
       <button id="btnUploadPhoto" class="btn-primary" type="button">Upload Photo</button>
     </div>
-    <div class="gallery-grid">
-      ${state.photos.map((p) => `
-        <div class="photo-card">
-          <img src="${p.dataUrl}" alt="${p.caption}" />
-          <div class="photo-meta" style="display:flex; justify-content:space-between; align-items:center;">
-            <span>${p.caption || 'Memory'}</span>
-            <button class="btn-secondary" style="min-height:28px; padding:2px 8px; font-size:0.65rem;" onclick="deletePhoto('${p._id}')">Del</button>
+
+    ${total > 1 ? `<p class="meta-note" style="margin-bottom:10px;">Use <strong>↑ / ↓</strong>, <strong>★ 1st</strong>, or drag cards to arrange the display order.</p>` : ''}
+
+    <div class="gallery-grid" id="adminPhotoGrid">
+      ${state.photos.map((p, idx) => `
+        <div
+          class="photo-card"
+          draggable="true"
+          ondragstart="onPhotoDragStart(${idx})"
+          ondragover="onPhotoDragOver(event)"
+          ondrop="onPhotoDrop(event, ${idx})"
+          style="position:relative; cursor:grab;"
+        >
+          <div style="position:absolute; top:8px; left:8px; background:rgba(6,10,9,0.82); border:1px solid rgba(52,211,153,0.45); color:#34d399; font-family:'Space Grotesk',sans-serif; font-size:0.7rem; font-weight:700; padding:2px 8px; border-radius:999px;">
+            #${idx + 1}
+          </div>
+          <img src="${p.dataUrl}" alt="${p.caption || 'Memory'}" />
+          <div class="photo-meta">
+            <div style="margin-bottom:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+              ${p.year ? `<span class="photo-year">${p.year} • </span>` : ''}${p.caption || 'Memory'}
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">
+              <button
+                class="btn-secondary"
+                style="min-height:30px; padding:2px 9px; font-size:0.72rem; opacity:${idx === 0 ? '0.35' : '1'};"
+                ${idx === 0 ? 'disabled' : ''}
+                onclick="movePhoto(${idx}, -1)"
+                title="Move earlier"
+              >↑</button>
+              <button
+                class="btn-secondary"
+                style="min-height:30px; padding:2px 9px; font-size:0.72rem; opacity:${idx === total - 1 ? '0.35' : '1'};"
+                ${idx === total - 1 ? 'disabled' : ''}
+                onclick="movePhoto(${idx}, 1)"
+                title="Move later"
+              >↓</button>
+              <button
+                class="btn-secondary"
+                style="min-height:30px; padding:2px 8px; font-size:0.65rem; opacity:${idx === 0 ? '0.35' : '1'};"
+                ${idx === 0 ? 'disabled' : ''}
+                onclick="movePhotoToTop(${idx})"
+                title="Move to #1"
+              >★ 1st</button>
+              <button
+                class="btn-secondary"
+                style="min-height:30px; padding:2px 8px; font-size:0.65rem; margin-left:auto;"
+                onclick="deletePhoto('${p._id}')"
+              >Del</button>
+            </div>
           </div>
         </div>
       `).join('')}
@@ -684,6 +941,56 @@ async function renderPhotosTab() {
     };
     reader.readAsDataURL(file);
   };
+}
+
+window.movePhoto = async function (index, direction) {
+  const target = index + direction;
+  if (target < 0 || target >= state.photos.length) return;
+  const [moved] = state.photos.splice(index, 1);
+  state.photos.splice(target, 0, moved);
+  await savePhotoOrder();
+};
+
+window.movePhotoToTop = async function (index) {
+  if (index <= 0 || index >= state.photos.length) return;
+  const [moved] = state.photos.splice(index, 1);
+  state.photos.unshift(moved);
+  await savePhotoOrder();
+};
+
+window.onPhotoDragStart = function (index) {
+  state.dragIdx = index;
+};
+
+window.onPhotoDragOver = function (event) {
+  event.preventDefault();
+};
+
+window.onPhotoDrop = async function (event, dropIndex) {
+  event.preventDefault();
+  if (state.dragIdx === null || state.dragIdx === dropIndex) return;
+  const [moved] = state.photos.splice(state.dragIdx, 1);
+  state.photos.splice(dropIndex, 0, moved);
+  state.dragIdx = null;
+  await savePhotoOrder();
+};
+
+async function savePhotoOrder() {
+  renderPhotosListUI();
+  renderGallery();
+  try {
+    const orderedIds = state.photos.map((p) => p._id);
+    const res = await fetch('/api/photos/reorder', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ orderedIds })
+    });
+    if (!res.ok) throw new Error('Reorder endpoint failed');
+    showToast('Photo order saved');
+  } catch (err) {
+    console.error('Photo reorder save error:', err);
+    showToast('Order updated locally — check server.js route');
+  }
 }
 
 window.deletePhoto = async function (id) {
